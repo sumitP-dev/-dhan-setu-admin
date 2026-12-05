@@ -2,6 +2,9 @@ import type {
   CardNetwork,
   CardType,
   KycStatus,
+  PaymentMethod,
+  PaymentStatus,
+  RefundStatus,
   RejectionReason,
   UserRole,
   UserStatus,
@@ -19,6 +22,17 @@ export function formatDate(value: string | null | undefined): string {
 
 export function formatDateTime(value: string | null | undefined): string {
   return value ? dateTimeFormat.format(new Date(value)) : '—';
+}
+
+const inr = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  minimumFractionDigits: 2,
+});
+
+/** Integer paise to rupees: 125050 -> "₹1,250.50". */
+export function formatPaise(paise: number): string {
+  return inr.format(paise / 100);
 }
 
 export function formatExpiry(month: number, year: number): string {
@@ -62,6 +76,41 @@ export const CARD_TYPE_LABELS: Record<CardType, string> = {
   prepaid: 'Prepaid',
   unknown: 'Unknown',
 };
+
+export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  created: 'Not completed',
+  pending: 'Processing',
+  success: 'Successful',
+  failed: 'Failed',
+  refunded: 'Refunded',
+};
+
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  card: 'Card',
+  upi: 'UPI',
+  bbps: 'Bill payment',
+};
+
+export const REFUND_STATUS_LABELS: Record<RefundStatus, string> = {
+  pending: 'Pending',
+  requested: 'Requested',
+  processed: 'Refunded',
+  failed: 'Refund failed',
+};
+
+/** Why a payment's status changed (payment_events.reason). */
+const PAYMENT_EVENT_LABELS: Record<string, string> = {
+  order_created: 'Order created',
+  checkout_verified: 'Checkout result verified',
+  gateway_sync: 'Checked with the gateway',
+  card_not_allowed: 'Paid with a card that wasn’t chosen (refunded)',
+  payment_expired: 'Not paid in time',
+  refunded_at_gateway: 'Refunded at the gateway',
+};
+
+export function paymentEventLabel(reason: string): string {
+  return PAYMENT_EVENT_LABELS[reason] ?? reason;
+}
 
 /** How admins see each rejection reason. */
 export const REJECTION_LABELS: Record<RejectionReason, string> = {

@@ -1,7 +1,7 @@
 import { Badge } from '@mantine/core';
 
-import type { CardStatus, KycStatus, UserStatus } from '../api/schemas';
-import { KYC_STATUS_LABELS, USER_STATUS_LABELS } from '../utils/format';
+import type { CardStatus, KycStatus, PaymentStatus, UserStatus } from '../api/schemas';
+import { KYC_STATUS_LABELS, PAYMENT_STATUS_LABELS, USER_STATUS_LABELS } from '../utils/format';
 
 // Colour only where it carries meaning; everything else stays grey.
 const KYC_COLORS: Record<KycStatus, string> = {
@@ -44,6 +44,22 @@ export function CardStatusBadge({ status }: { status: CardStatus }) {
       fw={500}
     >
       {status === 'active' ? 'Active' : 'Removed'}
+    </Badge>
+  );
+}
+
+const PAYMENT_COLORS: Record<PaymentStatus, string> = {
+  created: 'gray',
+  pending: 'yellow',
+  success: 'teal',
+  failed: 'red',
+  refunded: 'blue',
+};
+
+export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
+  return (
+    <Badge variant="light" color={PAYMENT_COLORS[status]} radius="sm" tt="none" fw={500}>
+      {PAYMENT_STATUS_LABELS[status]}
     </Badge>
   );
 }

@@ -1,5 +1,17 @@
-import { Anchor, Button, EmptyState, Group, Paper, Stack, Tabs, Text, Title } from '@mantine/core';
-import { IconArrowLeft, IconCreditCard, IconId, IconUser } from '@tabler/icons-react';
+import {
+  Anchor,
+  Box,
+  Button,
+  EmptyState,
+  Group,
+  Paper,
+  Stack,
+  Tabs,
+  Text,
+  Title,
+} from '@mantine/core';
+import { IconArrowLeft, IconCreditCard, IconId, IconReceipt, IconUser } from '@tabler/icons-react';
+import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 
 import { toApiError } from '../../../api/errors';
@@ -7,11 +19,15 @@ import { DetailList } from '../../../components/DetailList';
 import { ErrorPanel, LoadingPanel } from '../../../components/QueryState';
 import { KycStatusBadge, UserStatusBadge } from '../../../components/StatusBadge';
 import { ROLE_LABELS, formatDateTime, rejectionLabel } from '../../../utils/format';
+import { PAGE_SIZE } from '../../../api/schemas';
+import { Pager } from '../../../components/Pager';
 import { CardsTable } from '../../cards/components/CardsTable';
+import { PaymentsTable } from '../../payments/components/PaymentsTable';
+import { usePayments } from '../../payments/hooks';
 import { useUser } from '../hooks';
 import type { UserDetail } from '../schemas';
 
-const TABS = ['profile', 'kyc', 'cards'] as const;
+const TABS = ['profile', 'kyc', 'cards', 'payments'] as const;
 type Tab = (typeof TABS)[number];
 
 function BackLink() {
@@ -107,6 +123,42 @@ function CardsTab({ user }: { user: UserDetail }) {
   return <CardsTable cards={user.cards} />;
 }
 
+/** This user's payments, newest first (loaded only when the tab is open). */
+function PaymentsTab({ userId }: { userId: string }) {
+  const [page, setPage] = useState(1);
+  const payments = usePayments({
+    user_id: userId,
+    limit: PAGE_SIZE,
+    offset: (page - 1) * PAGE_SIZE,
+  });
+  if (payments.isPending) {
+    return <LoadingPanel />;
+  }
+  if (payments.isError) {
+    return <ErrorPanel error={payments.error} onRetry={() => void payments.refetch()} />;
+  }
+  if (payments.data.items.length === 0) {
+    return (
+      <EmptyState
+        p="lg"
+        icon={<IconReceipt size={28} stroke={1.5} />}
+        title="No payments"
+        description="This user hasn’t made a payment."
+      />
+    );
+  }
+  return (
+    <>
+      <PaymentsTable payments={payments.data.items} showOwner={false} />
+      {payments.data.total > PAGE_SIZE && (
+        <Box px="md" pb="md">
+          <Pager page={page} pageSize={PAGE_SIZE} total={payments.data.total} onChange={setPage} />
+        </Box>
+      )}
+    </>
+  );
+}
+
 export function UserDetailPage() {
   const { userId = '' } = useParams();
   const [params, setParams] = useSearchParams();
@@ -178,6 +230,9 @@ export function UserDetailPage() {
               Cards ({data.active_cards}
               {removed > 0 ? ` + ${removed} removed` : ''})
             </Tabs.Tab>
+            <Tabs.Tab value="payments" leftSection={<IconReceipt size={16} stroke={1.5} />}>
+              Payments
+            </Tabs.Tab>
           </Tabs.List>
           <Tabs.Panel value="profile" p="lg">
             <ProfileTab user={data} />
@@ -187,6 +242,9 @@ export function UserDetailPage() {
           </Tabs.Panel>
           <Tabs.Panel value="cards" p={data.cards.length ? 0 : 'lg'}>
             <CardsTab user={data} />
+          </Tabs.Panel>
+          <Tabs.Panel value="payments">
+            {tab === 'payments' && <PaymentsTab userId={data.id} />}
           </Tabs.Panel>
         </Tabs>
       </Paper>

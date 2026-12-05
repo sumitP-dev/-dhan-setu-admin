@@ -6,6 +6,8 @@ import { SignInPage } from '../features/auth/screens/SignInPage';
 import { CardsPage } from '../features/cards/screens/CardsPage';
 import { KycQueuePage } from '../features/kyc/screens/KycQueuePage';
 import { KycReviewPage } from '../features/kyc/screens/KycReviewPage';
+import { PaymentDetailPage } from '../features/payments/screens/PaymentDetailPage';
+import { PaymentsPage } from '../features/payments/screens/PaymentsPage';
 import { UserDetailPage } from '../features/users/screens/UserDetailPage';
 import { UsersPage } from '../features/users/screens/UsersPage';
 import { RequireAdmin } from './RequireAdmin';
@@ -25,6 +27,8 @@ export const routes: RouteObject[] = [
           { path: '/users', element: <UsersPage /> },
           { path: '/users/:userId', element: <UserDetailPage /> },
           { path: '/cards', element: <CardsPage /> },
+          { path: '/payments', element: <PaymentsPage /> },
+          { path: '/payments/:paymentId', element: <PaymentDetailPage /> },
           { path: '/kyc', element: <KycQueuePage /> },
           { path: '/kyc/:userId', element: <KycReviewPage /> },
           { path: '*', element: <NotFoundPage /> },

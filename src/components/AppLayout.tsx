@@ -15,6 +15,7 @@ import {
   IconCreditCard,
   IconId,
   IconLogout,
+  IconReceipt,
   IconUsers,
 } from '@tabler/icons-react';
 import { NavLink as RouterNavLink, Outlet } from 'react-router';
@@ -28,6 +29,7 @@ import { BrandMark } from './BrandMark';
 const NAV_ITEMS = [
   { to: '/users', label: 'Users', icon: IconUsers },
   { to: '/cards', label: 'Cards', icon: IconCreditCard },
+  { to: '/payments', label: 'Payments', icon: IconReceipt },
   { to: '/kyc', label: 'KYC review', icon: IconId },
 ];
 

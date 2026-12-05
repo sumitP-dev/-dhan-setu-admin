@@ -201,6 +201,123 @@ describe('cards', () => {
   });
 });
 
+describe('payments', () => {
+  it('is in the sidebar', async () => {
+    const user = userEvent.setup();
+    const { router } = renderApp('/users', signedInState);
+    await user.click(await screen.findByRole('link', { name: 'Payments' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/payments'));
+    expect(await screen.findByRole('heading', { name: 'Payments' })).toBeInTheDocument();
+  });
+
+  it('lists payments with who paid, the card and the status', async () => {
+    renderApp('/payments', signedInState);
+
+    const row = (await screen.findByRole('link', { name: 'Payment of ₹1,250.50' })).closest('tr')!;
+    expect(within(row).getByText('Rent share')).toBeInTheDocument();
+    expect(within(row).getByText('Visa •••• 4242')).toBeInTheDocument();
+    expect(within(row).getByRole('link', { name: 'Vinit Sharma' })).toHaveAttribute(
+      'href',
+      '/users/u1',
+    );
+    expect(within(row).getByText('Successful')).toBeInTheDocument();
+    expect(api.fetchPayments).toHaveBeenCalledWith({ limit: 25, offset: 0 });
+  });
+
+  it('searches by an id and filters by status', async () => {
+    const user = userEvent.setup();
+    const { router } = renderApp('/payments', signedInState);
+    await screen.findByText('Rent share');
+
+    await user.type(screen.getByLabelText('Search payments'), 'pay_ABCDEFGH123456');
+    await waitFor(() =>
+      expect(api.fetchPayments).toHaveBeenLastCalledWith({
+        q: 'pay_ABCDEFGH123456',
+        limit: 25,
+        offset: 0,
+      }),
+    );
+
+    await user.click(screen.getByPlaceholderText('Status'));
+    await user.click(await screen.findByRole('option', { name: 'Not completed' }));
+    await waitFor(() =>
+      expect(api.fetchPayments).toHaveBeenLastCalledWith({
+        q: 'pay_ABCDEFGH123456',
+        status: 'created',
+        limit: 25,
+        offset: 0,
+      }),
+    );
+    expect(router.state.location.search).toBe('?q=pay_ABCDEFGH123456&status=created');
+  });
+
+  it('says when nothing matches', async () => {
+    api.fetchPayments.mockResolvedValue({ items: [], total: 0, limit: 25, offset: 0 });
+    renderApp('/payments?status=refunded', signedInState);
+    expect(await screen.findByText('No matching payments')).toBeInTheDocument();
+  });
+
+  it('a row opens the payment, with its gateway ids and status history', async () => {
+    const user = userEvent.setup();
+    const { router } = renderApp('/payments', signedInState);
+
+    await user.click(await screen.findByText('Rent share'));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/payments/p1'));
+    expect(await screen.findByRole('heading', { name: '₹1,250.50' })).toBeInTheDocument();
+    expect(api.fetchPayment).toHaveBeenCalledWith('p1');
+    expect(screen.getByText('Visa Credit •••• 4242 · HDFC Bank')).toBeInTheDocument();
+    expect(screen.getByText('order_ABCDEFGH123456')).toBeInTheDocument();
+    expect(screen.getByText('Not completed → Processing')).toBeInTheDocument();
+    expect(screen.getByText('Processing → Successful')).toBeInTheDocument();
+    expect(screen.getAllByText(/^Checkout result verified · /)).toHaveLength(2);
+    expect(screen.getByRole('link', { name: 'Vinit Sharma' })).toHaveAttribute('href', '/users/u1');
+  });
+
+  it('a failed, refunded payment says why', async () => {
+    api.fetchPayment.mockResolvedValue({
+      ...(await api.fetchPayment.getMockImplementation()!('p1')),
+      status: 'refunded',
+      failure_code: 'card_not_allowed',
+      failure_message: 'Pay with the saved card you picked. Any amount taken has been refunded.',
+      refund_status: 'processed',
+      gateway_refund_id: 'rfnd_ABCDEFGH123456',
+    });
+    renderApp('/payments/p1', signedInState);
+
+    expect(
+      await screen.findByText(
+        'Pay with the saved card you picked. Any amount taken has been refunded.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText('rfnd_ABCDEFGH123456')).toBeInTheDocument();
+    expect(screen.getAllByText('Refunded').length).toBeGreaterThan(0);
+  });
+
+  it('an unknown payment says not found', async () => {
+    api.fetchPayment.mockRejectedValue(
+      new ApiError(404, 'payment_not_found', 'Payment not found', null),
+    );
+    renderApp('/payments/nope', signedInState);
+    expect(await screen.findByText('Payment not found')).toBeInTheDocument();
+  });
+
+  it("a user's page lists their payments", async () => {
+    const user = userEvent.setup();
+    renderApp('/users/u1', signedInState);
+    await screen.findByRole('heading', { name: 'Vinit Sharma' });
+    expect(api.fetchPayments).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('tab', { name: 'Payments' }));
+
+    const panel = screen.getByRole('tabpanel', { name: 'Payments' });
+    expect(await within(panel).findByText('Rent share')).toBeInTheDocument();
+    expect(api.fetchPayments).toHaveBeenCalledWith({ user_id: 'u1', limit: 25, offset: 0 });
+    // No "paid by" column on the user's own page.
+    expect(within(panel).queryByRole('link', { name: 'Vinit Sharma' })).toBeNull();
+  });
+});
+
 describe('KYC review', () => {
   it('lists submissions waiting for review, and other statuses on request', async () => {
     const user = userEvent.setup();

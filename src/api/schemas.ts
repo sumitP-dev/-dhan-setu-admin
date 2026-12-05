@@ -35,6 +35,15 @@ export type CardType = z.infer<typeof cardTypeSchema>;
 export const cardStatusSchema = z.enum(['active', 'removed']);
 export type CardStatus = z.infer<typeof cardStatusSchema>;
 
+export const paymentStatusSchema = z.enum(['created', 'pending', 'success', 'failed', 'refunded']);
+export type PaymentStatus = z.infer<typeof paymentStatusSchema>;
+
+export const paymentMethodSchema = z.enum(['card', 'upi', 'bbps']);
+export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
+
+export const refundStatusSchema = z.enum(['pending', 'requested', 'processed', 'failed']);
+export type RefundStatus = z.infer<typeof refundStatusSchema>;
+
 export const rejectionReasonSchema = z.enum([
   'name_mismatch',
   'photo_mismatch',

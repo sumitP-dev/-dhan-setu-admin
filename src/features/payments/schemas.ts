@@ -27,6 +27,8 @@ export const paymentSchema = z.object({
       issuer: z.string().nullable(),
     })
     .nullable(),
+  /** The UPI ID that paid, for UPI payments that went through (UPI apps may not report it). */
+  payer_vpa: z.string().nullable(),
   failure_code: z.string().nullable(),
   failure_message: z.string().nullable(),
   refund_status: refundStatusSchema.nullable(),

@@ -138,14 +138,19 @@ export function PaymentDetailPage() {
             },
             { label: 'Phone', value: owner.phone },
             { label: 'Method', value: PAYMENT_METHOD_LABELS[data.method] },
-            {
-              label: 'Card',
-              value: card
-                ? `${NETWORK_LABELS[card.network]} ${CARD_TYPE_LABELS[card.card_type]} •••• ${
-                    card.last4
-                  }${card.issuer ? ` · ${card.issuer}` : ''}`
-                : null,
-            },
+            data.method === 'upi'
+              ? {
+                  label: 'Payer UPI ID',
+                  value: data.payer_vpa ? <Mono>{data.payer_vpa}</Mono> : null,
+                }
+              : {
+                  label: 'Card',
+                  value: card
+                    ? `${NETWORK_LABELS[card.network]} ${CARD_TYPE_LABELS[card.card_type]} •••• ${
+                        card.last4
+                      }${card.issuer ? ` · ${card.issuer}` : ''}`
+                    : null,
+                },
             { label: 'Created', value: formatDateTime(data.created_at) },
             { label: 'Paid', value: data.paid_at ? formatDateTime(data.paid_at) : null },
             ...(data.failure_code

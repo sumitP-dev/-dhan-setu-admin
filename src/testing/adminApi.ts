@@ -141,6 +141,7 @@ export const PAYMENT: Payment = {
   method: 'card',
   description: 'Rent share',
   card: { id: 'c1', last4: '4242', network: 'visa', card_type: 'credit', issuer: 'HDFC Bank' },
+  payer_vpa: null,
   failure_code: null,
   failure_message: null,
   refund_status: null,

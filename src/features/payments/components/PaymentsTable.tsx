@@ -10,6 +10,17 @@ import {
 } from '../../../utils/format';
 import type { Payment } from '../schemas';
 
+/** "Visa •••• 4242", "UPI · asha@okhdfcbank", or just the method. */
+function paidWith(payment: Payment): string {
+  if (payment.method === 'upi' && payment.payer_vpa) {
+    return `UPI · ${payment.payer_vpa}`;
+  }
+  if (payment.card) {
+    return `${NETWORK_LABELS[payment.card.network]} •••• ${payment.card.last4}`;
+  }
+  return PAYMENT_METHOD_LABELS[payment.method];
+}
+
 /** Payments, newest first. Leave out the owner column on a user's own page. */
 export function PaymentsTable({
   payments,
@@ -60,10 +71,8 @@ export function PaymentsTable({
                   <Text fz="sm" fw={500} lineClamp={1}>
                     {payment.description ?? `${PAYMENT_METHOD_LABELS[payment.method]} payment`}
                   </Text>
-                  <Text fz="xs" c="dimmed">
-                    {payment.card
-                      ? `${NETWORK_LABELS[payment.card.network]} •••• ${payment.card.last4}`
-                      : PAYMENT_METHOD_LABELS[payment.method]}
+                  <Text fz="xs" c="dimmed" lineClamp={1}>
+                    {paidWith(payment)}
                   </Text>
                 </Stack>
               </Table.Td>

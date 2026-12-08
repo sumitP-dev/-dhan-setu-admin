@@ -104,6 +104,7 @@ const PAYMENT_EVENT_LABELS: Record<string, string> = {
   checkout_verified: 'Checkout result verified',
   gateway_sync: 'Checked with the gateway',
   card_not_allowed: 'Paid with a card that wasn’t chosen (refunded)',
+  method_not_allowed: 'Paid by card for a UPI payment (refunded)',
   payment_expired: 'Not paid in time',
   refunded_at_gateway: 'Refunded at the gateway',
 };

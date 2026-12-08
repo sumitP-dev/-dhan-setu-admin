@@ -31,7 +31,7 @@ export function PaymentsPage() {
       />
       <ListToolbar
         searchLabel="Search payments"
-        searchPlaceholder="Name, phone, payment or order ID"
+        searchPlaceholder="Name, phone, UPI ID, payment or order ID"
         searchValue={list.searchInput}
         onSearch={list.setSearch}
         filters={[

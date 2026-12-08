@@ -294,6 +294,72 @@ describe('payments', () => {
     expect(screen.getAllByText('Refunded').length).toBeGreaterThan(0);
   });
 
+  it('UPI payments show the payer’s UPI ID, in the list and on the payment', async () => {
+    const upi = {
+      method: 'upi' as const,
+      card: null,
+      description: null,
+      payer_vpa: 'asha.verma@okhdfcbank',
+    };
+    const detail = await api.fetchPayment.getMockImplementation()!('p1');
+    api.fetchPayments.mockResolvedValue({
+      items: [{ ...detail, ...upi }],
+      total: 1,
+      limit: 25,
+      offset: 0,
+    });
+    api.fetchPayment.mockResolvedValue({ ...detail, ...upi });
+    const user = userEvent.setup();
+    const { router } = renderApp('/payments', signedInState);
+
+    const row = (await screen.findByRole('link', { name: 'Payment of ₹1,250.50' })).closest('tr')!;
+    expect(within(row).getByText('UPI payment')).toBeInTheDocument();
+    expect(within(row).getByText('UPI · asha.verma@okhdfcbank')).toBeInTheDocument();
+
+    await user.click(screen.getByPlaceholderText('Method'));
+    await user.click(await screen.findByRole('option', { name: 'UPI' }));
+    await waitFor(() =>
+      expect(api.fetchPayments).toHaveBeenLastCalledWith({ method: 'upi', limit: 25, offset: 0 }),
+    );
+
+    await user.click(within(row).getByText('UPI payment'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/payments/p1'));
+    expect(await screen.findByText('Payer UPI ID')).toBeInTheDocument();
+    expect(screen.getByText('asha.verma@okhdfcbank')).toBeInTheDocument();
+    expect(screen.queryByText('Card')).toBeNull();
+  });
+
+  it('a UPI payment paid by card says it was refunded for that', async () => {
+    const detail = await api.fetchPayment.getMockImplementation()!('p1');
+    api.fetchPayment.mockResolvedValue({
+      ...detail,
+      method: 'upi',
+      card: null,
+      status: 'failed',
+      failure_code: 'method_not_allowed',
+      failure_message: 'Pay with UPI, as you chose. Any amount taken has been refunded.',
+      refund_status: 'processed',
+      events: [
+        ...detail.events.slice(0, 1),
+        {
+          from_status: 'created',
+          to_status: 'failed',
+          reason: 'method_not_allowed',
+          gateway_payment_id: 'pay_ABCDEFGH123456',
+          created_at: '2026-12-06T09:01:00Z',
+        },
+      ],
+    });
+    renderApp('/payments/p1', signedInState);
+
+    expect(
+      await screen.findByText('Pay with UPI, as you chose. Any amount taken has been refunded.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/^Paid by card for a UPI payment \(refunded\) · /)).toBeInTheDocument();
+    // Nobody's UPI ID is recorded for money that was refused.
+    expect(screen.getByText('Payer UPI ID')).toBeInTheDocument();
+  });
+
   it('an unknown payment says not found', async () => {
     api.fetchPayment.mockRejectedValue(
       new ApiError(404, 'payment_not_found', 'Payment not found', null),

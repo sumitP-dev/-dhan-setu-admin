@@ -42,6 +42,8 @@ export const paymentSchema = z.object({
     phone: z.string(),
     kyc_status: kycStatusSchema,
   }),
+  /** Set when the payment paid a bill: the bill payment's id. */
+  bill_payment_id: z.string().nullable(),
 });
 export type Payment = z.infer<typeof paymentSchema>;
 

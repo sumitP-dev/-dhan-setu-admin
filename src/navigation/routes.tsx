@@ -3,6 +3,8 @@ import { Navigate, type RouteObject } from 'react-router';
 import { AppLayout } from '../components/AppLayout';
 import { NotFoundPage, RouteError } from '../components/RouteError';
 import { SignInPage } from '../features/auth/screens/SignInPage';
+import { BillPaymentDetailPage } from '../features/bills/screens/BillPaymentDetailPage';
+import { BillPaymentsPage } from '../features/bills/screens/BillPaymentsPage';
 import { CardsPage } from '../features/cards/screens/CardsPage';
 import { KycQueuePage } from '../features/kyc/screens/KycQueuePage';
 import { KycReviewPage } from '../features/kyc/screens/KycReviewPage';
@@ -29,6 +31,8 @@ export const routes: RouteObject[] = [
           { path: '/cards', element: <CardsPage /> },
           { path: '/payments', element: <PaymentsPage /> },
           { path: '/payments/:paymentId', element: <PaymentDetailPage /> },
+          { path: '/bill-payments', element: <BillPaymentsPage /> },
+          { path: '/bill-payments/:billPaymentId', element: <BillPaymentDetailPage /> },
           { path: '/kyc', element: <KycQueuePage /> },
           { path: '/kyc/:userId', element: <KycReviewPage /> },
           { path: '*', element: <NotFoundPage /> },

@@ -73,6 +73,7 @@ export function PaymentsTable({
                   </Text>
                   <Text fz="xs" c="dimmed" lineClamp={1}>
                     {paidWith(payment)}
+                    {payment.bill_payment_id ? ' · Bill payment' : ''}
                   </Text>
                 </Stack>
               </Table.Td>

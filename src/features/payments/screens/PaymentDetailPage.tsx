@@ -160,6 +160,22 @@ export function PaymentDetailPage() {
               ? [{ label: 'Refund', value: REFUND_STATUS_LABELS[data.refund_status] }]
               : []),
             { label: 'Last updated', value: formatDateTime(data.updated_at) },
+            ...(data.bill_payment_id
+              ? [
+                  {
+                    label: 'Paid for',
+                    value: (
+                      <Anchor
+                        component={Link}
+                        to={`/bill-payments/${data.bill_payment_id}`}
+                        fz="sm"
+                      >
+                        A bill payment
+                      </Anchor>
+                    ),
+                  },
+                ]
+              : []),
           ]}
         />
       </Paper>

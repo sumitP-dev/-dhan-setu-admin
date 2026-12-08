@@ -44,6 +44,24 @@ export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
 export const refundStatusSchema = z.enum(['pending', 'requested', 'processed', 'failed']);
 export type RefundStatus = z.infer<typeof refundStatusSchema>;
 
+export const billPaymentStatusSchema = z.enum([
+  'awaiting_payment',
+  'processing',
+  'success',
+  'failed',
+]);
+export type BillPaymentStatus = z.infer<typeof billPaymentStatusSchema>;
+
+export const billCategorySchema = z.enum([
+  'electricity',
+  'mobile_postpaid',
+  'broadband',
+  'dth',
+  'gas',
+  'water',
+]);
+export type BillCategory = z.infer<typeof billCategorySchema>;
+
 export const rejectionReasonSchema = z.enum([
   'name_mismatch',
   'photo_mismatch',

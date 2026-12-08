@@ -1,7 +1,18 @@
 import { Badge } from '@mantine/core';
 
-import type { CardStatus, KycStatus, PaymentStatus, UserStatus } from '../api/schemas';
-import { KYC_STATUS_LABELS, PAYMENT_STATUS_LABELS, USER_STATUS_LABELS } from '../utils/format';
+import type {
+  BillPaymentStatus,
+  CardStatus,
+  KycStatus,
+  PaymentStatus,
+  UserStatus,
+} from '../api/schemas';
+import {
+  BILL_STATUS_LABELS,
+  KYC_STATUS_LABELS,
+  PAYMENT_STATUS_LABELS,
+  USER_STATUS_LABELS,
+} from '../utils/format';
 
 // Colour only where it carries meaning; everything else stays grey.
 const KYC_COLORS: Record<KycStatus, string> = {
@@ -60,6 +71,30 @@ export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
   return (
     <Badge variant="light" color={PAYMENT_COLORS[status]} radius="sm" tt="none" fw={500}>
       {PAYMENT_STATUS_LABELS[status]}
+    </Badge>
+  );
+}
+
+const BILL_COLORS: Record<BillPaymentStatus, string> = {
+  awaiting_payment: 'gray',
+  processing: 'yellow',
+  success: 'teal',
+  failed: 'red',
+};
+
+export function BillPaymentStatusBadge({ status }: { status: BillPaymentStatus }) {
+  return (
+    <Badge variant="light" color={BILL_COLORS[status]} radius="sm" tt="none" fw={500}>
+      {BILL_STATUS_LABELS[status]}
+    </Badge>
+  );
+}
+
+/** For bill payments someone should look at. */
+export function NeedsAttentionBadge() {
+  return (
+    <Badge variant="outline" color="orange" radius="sm" tt="none" fw={500}>
+      Needs attention
     </Badge>
   );
 }

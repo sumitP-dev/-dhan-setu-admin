@@ -1,4 +1,6 @@
 import type {
+  BillCategory,
+  BillPaymentStatus,
   CardNetwork,
   CardType,
   KycStatus,
@@ -107,10 +109,50 @@ const PAYMENT_EVENT_LABELS: Record<string, string> = {
   method_not_allowed: 'Paid by card for a UPI payment (refunded)',
   payment_expired: 'Not paid in time',
   refunded_at_gateway: 'Refunded at the gateway',
+  biller_declined: 'Biller refused the bill (refunded)',
+  bill_already_paid: 'Bill was already paid (refunded)',
 };
 
 export function paymentEventLabel(reason: string): string {
   return PAYMENT_EVENT_LABELS[reason] ?? reason;
+}
+
+export const BILL_STATUS_LABELS: Record<BillPaymentStatus, string> = {
+  awaiting_payment: 'Not paid',
+  processing: 'With the biller',
+  success: 'Paid to biller',
+  failed: 'Failed',
+};
+
+export const BILL_CATEGORY_LABELS: Record<BillCategory, string> = {
+  electricity: 'Electricity',
+  mobile_postpaid: 'Mobile postpaid',
+  broadband: 'Broadband',
+  dth: 'DTH',
+  gas: 'Piped gas',
+  water: 'Water',
+};
+
+/** Why a bill payment failed (bill_payments.failure_code), as admins see it. */
+const BILL_FAILURE_LABELS: Record<string, string> = {
+  payment_failed: 'The user’s payment didn’t go through (no money taken)',
+  biller_declined: 'The biller refused the payment (the user is refunded)',
+  bill_already_paid: 'The bill was already paid by another payment (the user is refunded)',
+};
+
+export function billFailureLabel(code: string): string {
+  return BILL_FAILURE_LABELS[code] ?? code;
+}
+
+/** "account_id" -> "Account id": a readable name for a biller's account detail. */
+export function paramLabel(key: string): string {
+  const words = key.replace(/_/g, ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** The account details as one line: "1234567890", or "a · b" for several. */
+export function accountText(params: Record<string, string>): string {
+  return Object.values(params).join(' · ');
 }
 
 /** How admins see each rejection reason. */

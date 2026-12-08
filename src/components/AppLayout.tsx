@@ -13,6 +13,7 @@ import { useDisclosure } from '@mantine/hooks';
 import {
   IconChevronDown,
   IconCreditCard,
+  IconFileInvoice,
   IconId,
   IconLogout,
   IconReceipt,
@@ -21,6 +22,7 @@ import {
 import { NavLink as RouterNavLink, Outlet } from 'react-router';
 
 import { useSignOut } from '../features/auth/hooks';
+import { useBillsNeedingAttention } from '../features/bills/hooks';
 import { usePendingKycCount } from '../features/kyc/hooks';
 import { useIdleSignOut } from '../hooks/useIdleSignOut';
 import { useAppSelector } from '../store';
@@ -30,6 +32,7 @@ const NAV_ITEMS = [
   { to: '/users', label: 'Users', icon: IconUsers },
   { to: '/cards', label: 'Cards', icon: IconCreditCard },
   { to: '/payments', label: 'Payments', icon: IconReceipt },
+  { to: '/bill-payments', label: 'Bill payments', icon: IconFileInvoice },
   { to: '/kyc', label: 'KYC review', icon: IconId },
 ];
 
@@ -48,6 +51,7 @@ export function AppLayout() {
   const signOut = useSignOut();
   useIdleSignOut();
   const pendingKyc = usePendingKycCount();
+  const billsNeedingAttention = useBillsNeedingAttention();
 
   return (
     <AppShell
@@ -108,6 +112,16 @@ export function AppLayout() {
                   aria-label="Waiting for review"
                 >
                   {pendingKyc.data}
+                </Badge>
+              ) : item.to === '/bill-payments' && billsNeedingAttention.data ? (
+                <Badge
+                  size="sm"
+                  variant="light"
+                  color="orange"
+                  radius="sm"
+                  aria-label="Bill payments needing attention"
+                >
+                  {billsNeedingAttention.data}
                 </Badge>
               ) : null
             }

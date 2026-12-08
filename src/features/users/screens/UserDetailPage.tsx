@@ -10,7 +10,14 @@ import {
   Text,
   Title,
 } from '@mantine/core';
-import { IconArrowLeft, IconCreditCard, IconId, IconReceipt, IconUser } from '@tabler/icons-react';
+import {
+  IconArrowLeft,
+  IconCreditCard,
+  IconFileInvoice,
+  IconId,
+  IconReceipt,
+  IconUser,
+} from '@tabler/icons-react';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 
@@ -21,13 +28,15 @@ import { KycStatusBadge, UserStatusBadge } from '../../../components/StatusBadge
 import { ROLE_LABELS, formatDateTime, rejectionLabel } from '../../../utils/format';
 import { PAGE_SIZE } from '../../../api/schemas';
 import { Pager } from '../../../components/Pager';
+import { BillPaymentsTable } from '../../bills/components/BillPaymentsTable';
+import { useBillPayments } from '../../bills/hooks';
 import { CardsTable } from '../../cards/components/CardsTable';
 import { PaymentsTable } from '../../payments/components/PaymentsTable';
 import { usePayments } from '../../payments/hooks';
 import { useUser } from '../hooks';
 import type { UserDetail } from '../schemas';
 
-const TABS = ['profile', 'kyc', 'cards', 'payments'] as const;
+const TABS = ['profile', 'kyc', 'cards', 'payments', 'bills'] as const;
 type Tab = (typeof TABS)[number];
 
 function BackLink() {
@@ -159,6 +168,42 @@ function PaymentsTab({ userId }: { userId: string }) {
   );
 }
 
+/** This user's bill payments, newest first (loaded only when the tab is open). */
+function BillsTab({ userId }: { userId: string }) {
+  const [page, setPage] = useState(1);
+  const bills = useBillPayments({
+    user_id: userId,
+    limit: PAGE_SIZE,
+    offset: (page - 1) * PAGE_SIZE,
+  });
+  if (bills.isPending) {
+    return <LoadingPanel />;
+  }
+  if (bills.isError) {
+    return <ErrorPanel error={bills.error} onRetry={() => void bills.refetch()} />;
+  }
+  if (bills.data.items.length === 0) {
+    return (
+      <EmptyState
+        p="lg"
+        icon={<IconFileInvoice size={28} stroke={1.5} />}
+        title="No bill payments"
+        description="This user hasn’t paid a bill."
+      />
+    );
+  }
+  return (
+    <>
+      <BillPaymentsTable bills={bills.data.items} showOwner={false} />
+      {bills.data.total > PAGE_SIZE && (
+        <Box px="md" pb="md">
+          <Pager page={page} pageSize={PAGE_SIZE} total={bills.data.total} onChange={setPage} />
+        </Box>
+      )}
+    </>
+  );
+}
+
 export function UserDetailPage() {
   const { userId = '' } = useParams();
   const [params, setParams] = useSearchParams();
@@ -233,6 +278,9 @@ export function UserDetailPage() {
             <Tabs.Tab value="payments" leftSection={<IconReceipt size={16} stroke={1.5} />}>
               Payments
             </Tabs.Tab>
+            <Tabs.Tab value="bills" leftSection={<IconFileInvoice size={16} stroke={1.5} />}>
+              Bill payments
+            </Tabs.Tab>
           </Tabs.List>
           <Tabs.Panel value="profile" p="lg">
             <ProfileTab user={data} />
@@ -246,6 +294,7 @@ export function UserDetailPage() {
           <Tabs.Panel value="payments">
             {tab === 'payments' && <PaymentsTab userId={data.id} />}
           </Tabs.Panel>
+          <Tabs.Panel value="bills">{tab === 'bills' && <BillsTab userId={data.id} />}</Tabs.Panel>
         </Tabs>
       </Paper>
     </Stack>

@@ -64,10 +64,29 @@ npm run build
    without it or from other origins (CSRF protection).
 
 In development, Vite forwards `/api` to the backend (`vite.config.ts`), so the portal and the
-API share one origin. In production, serve the portal over https on its own host (e.g.
-`admin.dhansetu.in`), list that origin in the backend's `ADMIN_ORIGINS`, and set
-`VITE_API_BASE_URL` to the API's https URL. Serve it with a strict Content-Security-Policy,
-`X-Frame-Options: DENY` and `Referrer-Policy: no-referrer`.
+API share one origin. Deployed, the host must do the same: the refresh cookie is
+`SameSite=Strict`, so a portal on one site calling an API on another would lose its session.
+Leave `VITE_API_BASE_URL` unset (the portal calls `/api/v1` on its own origin).
+
+## Deploy (Netlify, free)
+
+The staging deploy uses Netlify. `netlify.toml` (build `npm run build`, publish `dist`, Node 22),
+`public/_redirects` (proxies `/api/*` to `https://dhan-setu-api.onrender.com`, and sends every
+other path to `index.html`) and `public/_headers` (Content-Security-Policy,
+`X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`) hold the whole setup.
+
+1. Netlify -> Add new project -> Import from GitHub -> this repo. The settings come from
+   `netlify.toml`; add no environment variables.
+2. On the backend (Render -> Environment), set `ADMIN_ORIGINS=["https://<site>.netlify.app"]`
+   (the portal's exact address, no trailing slash) and save.
+3. An admin is a user account with the admin role: register through the app, then run
+   `make-admin <email>` against the deployed database (see the backend README).
+4. Production builds don't show the development sign-in code. With the staging backend it is
+   in Render's logs.
+
+Render's free server sleeps after 15 minutes; Netlify's proxy gives up sooner than it wakes,
+so the first request may fail. Open `https://dhan-setu-api.onrender.com/api/v1/health` first,
+or try again after a minute. To point at another backend, change the URL in `public/_redirects`.
 
 ## Structure
 

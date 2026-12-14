@@ -1,0 +1,6 @@
+# The API, proxied, so the portal and the API share one origin (like Vite's dev proxy).
+# The admin refresh cookie is SameSite=Strict and would not be sent to another site.
+/api/*  https://dhan-setu-api.onrender.com/api/:splat  200
+
+# Single-page app: every other path is served by index.html (React Router).
+/*  /index.html  200
